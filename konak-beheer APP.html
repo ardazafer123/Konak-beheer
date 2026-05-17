@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Konak Pide — Reserveringen</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --brown: #0e0701;
+    --gold: #c9a040;
+    --gold-light: #e8c870;
+    --cream: #f0e4cc;
+    --card: #1e1408;
+    --border: rgba(201,160,64,0.15);
+    --green: #4caf7d;
+    --red: #e07070;
+    --orange: #e0a050;
+  }
+  body {
+    background: var(--brown);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .header-sub { font-size: 0.7rem; color: rgba(240,228,204,0.4); margin-top: 1px; }
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    color: var(--green);
+  }
+  .live-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    padding: 0.85rem;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(240,228,204,0.4);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-count {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--brown);
+    font-size: 0.6rem;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* ── LIST ── */
+  .list { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: rgba(240,228,204,0.25);
+    font-size: 0.9rem;
+  }
+  .empty .empty-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.1rem 0.6rem;
+  }
+  .card-name { font-size: 1.05rem; font-weight: 600; color: var(--cream); }
+  .badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .badge-nieuw { background: rgba(201,160,64,0.2); color: var(--gold-light); }
+  .badge-bevestigd { background: rgba(76,175,125,0.2); color: var(--green); }
+  .badge-geannuleerd { background: rgba(224,112,112,0.2); color: var(--red); }
+
+  .card-info {
+    padding: 0 1.1rem 0.75rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .info-item { display: flex; flex-direction: column; gap: 2px; }
+  .info-label { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(240,228,204,0.35); }
+  .info-value { font-size: 0.88rem; color: var(--cream); }
+
+  .card-note {
+    margin: 0 1.1rem 0.75rem;
+    background: rgba(240,228,204,0.04);
+    border-left: 2px solid var(--gold);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+    color: rgba(240,228,204,0.6);
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+  }
+  .action-btn {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    background: var(--card);
+  }
+  .action-btn:active { opacity: 0.7; }
+  .btn-bevestig { color: var(--green); }
+  .btn-annuleer { color: var(--red); }
+  .btn-verwijder { color: rgba(240,228,204,0.3); }
+
+  .card-time {
+    padding: 0 1.1rem 0.5rem;
+    font-size: 0.65rem;
+    color: rgba(240,228,204,0.2);
+  }
+
+  /* ── REFRESH ── */
+  .refresh-bar {
+    text-align: center;
+    padding: 0.6rem;
+    font-size: 0.7rem;
+    color: rgba(240,228,204,0.2);
+  }
+
+  /* ── LOADING ── */
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: rgba(240,228,204,0.3);
+    font-size: 0.85rem;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 2px solid rgba(201,160,64,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--gold);
+    color: var(--brown);
+    padding: 0.75rem 1.5rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-logo">🍞 Konak Pide</div>
+    <div class="header-sub">Reserveringsbeheer</div>
+  </div>
+  <div class="live-dot">Live</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="setTab('nieuw')" id="tab-nieuw">Nieuw <span class="tab-count" id="count-nieuw">0</span></div>
+  <div class="tab" onclick="setTab('bevestigd')" id="tab-bevestigd">Bevestigd <span class="tab-count" id="count-bevestigd">0</span></div>
+  <div class="tab" onclick="setTab('geannuleerd')" id="tab-geannuleerd">Geannuleerd <span class="tab-count" id="count-geannuleerd">0</span></div>
+</div>
+
+<div id="list-container">
+  <div class="loading"><div class="spinner"></div>Laden...</div>
+</div>
+<div class="refresh-bar" id="refresh-bar">—</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const FB_URL = 'https://konak-pide-default-rtdb.europe-west1.firebasedatabase.app';
+  let allReservations = {};
+  let currentTab = 'nieuw';
+
+  function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    render();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return 'Zojuist';
+    if (m < 60) return `${m} min geleden`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} uur geleden`;
+    return `${Math.floor(h/24)} dag(en) geleden`;
+  }
+
+  function render() {
+    const container = document.getElementById('list-container');
+    const filtered = Object.entries(allReservations)
+      .filter(([, r]) => r.status === currentTab)
+      .sort((a, b) => {
+        if (currentTab === 'nieuw') return b[1].timestamp - a[1].timestamp;
+        return (a[1].datum + a[1].tijd).localeCompare(b[1].datum + b[1].tijd);
+      });
+
+    // Update counts
+    ['nieuw','bevestigd','geannuleerd'].forEach(s => {
+      document.getElementById('count-' + s).textContent =
+        Object.values(allReservations).filter(r => r.status === s).length;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty"><span class="empty-icon">${currentTab === 'nieuw' ? '📋' : currentTab === 'bevestigd' ? '✅' : '❌'}</span>Geen ${currentTab}e reserveringen</div>`;
+      return;
+    }
+
+    container.innerHTML = '<div class="list">' + filtered.map(([id, r]) => `
+      <div class="card" id="card-${id}">
+        <div class="card-header">
+          <div class="card-name">${r.naam}</div>
+          <span class="badge badge-${r.status}">${r.status}</span>
+        </div>
+        <div class="card-info">
+          <div class="info-item">
+            <span class="info-label">Datum</span>
+            <span class="info-value">📅 ${formatDate(r.datum)}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Tijdstip</span>
+            <span class="info-value">🕐 ${r.tijd || '—'}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Personen</span>
+            <span class="info-value">👥 ${r.personen}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Telefoon</span>
+            <span class="info-value"><a href="tel:${r.telefoon}" style="color:var(--gold);text-decoration:none;">📞 ${r.telefoon}</a></span>
+          </div>
+        </div>
+        ${r.opmerking ? `<div class="card-note">${r.opmerking}</div>` : ''}
+        <div class="card-time">${timeAgo(r.timestamp)}</div>
+        <div class="card-actions">
+          ${r.status !== 'bevestigd' ? `<button class="action-btn btn-bevestig" onclick="updateStatus('${id}', 'bevestigd')">✓ Bevestigen</button>` : ''}
+          ${r.status !== 'geannuleerd' ? `<button class="action-btn btn-annuleer" onclick="updateStatus('${id}', 'geannuleerd')">✗ Annuleren</button>` : ''}
+          <button class="action-btn btn-verwijder" onclick="deleteRes('${id}')">🗑</button>
+        </div>
+      </div>
+    `).join('') + '</div>';
+  }
+
+  async function updateStatus(id, status) {
+    try {
+      await fetch(`${FB_URL}/reserveringen/${id}.json`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+      allReservations[id].status = status;
+      render();
+      showToast(status === 'bevestigd' ? '✓ Bevestigd!' : '✗ Geannuleerd');
+    } catch { showToast('Fout — controleer verbinding'); }
+  }
+
+  async function deleteRes(id) {
+    if (!confirm('Reservering verwijderen?')) return;
+    try {
+      await fetch(`${FB_URL}/reserveringen/${id}.json`, { method: 'DELETE' });
+      delete allReservations[id];
+      render();
+      showToast('🗑 Verwijderd');
+    } catch { showToast('Fout — controleer verbinding'); }
+  }
+
+  async function loadReservations() {
+    try {
+      const res = await fetch(`${FB_URL}/reserveringen.json`);
+      const data = await res.json();
+      allReservations = data || {};
+      render();
+      document.getElementById('refresh-bar').textContent = 'Bijgewerkt: ' + new Date().toLocaleTimeString('nl-BE');
+    } catch {
+      document.getElementById('refresh-bar').textContent = 'Verbindingsfout';
+    }
+  }
+
+  // Load immediately and then every 30 seconds
+  loadReservations();
+  setInterval(loadReservations, 30000);
+</script>
+</body>
+</html>
